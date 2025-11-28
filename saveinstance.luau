@@ -1800,6 +1800,24 @@ local function synsaveinstance(CustomOptions, CustomOptions2)
 		end
 	end
 
+	-- Auto-detect Xeno folder and set default FilePath if not provided
+	do
+		local xeno_paths = {
+			"C:\\Users\\WINDOWS 11\\Downloads\\Xeno-v1.3.0a\\Xeno-v1.3.0a",
+			os.getenv("USERPROFILE") and os.getenv("USERPROFILE") .. "\\Downloads\\Xeno-v1.3.0a\\Xeno-v1.3.0a",
+			"C:\\Users\\%USERNAME%\\Downloads\\Xeno-v1.3.0a\\Xeno-v1.3.0a",
+		}
+		
+		if not OPTIONS.FilePath then
+			for _, xeno_path in ipairs(xeno_paths) do
+				if xeno_path and pcall(function() return io.open(xeno_path, "r"):close() end) then
+					OPTIONS.FilePath = xeno_path .. "\\place_" .. game.PlaceId
+					break
+				end
+			end
+		end
+	end
+
 	do -- * Load Settings
 		local function construct_NilinstanceFix(Name, ClassName, Separate)
 			return function(instance, instancePropertyOverrides)
